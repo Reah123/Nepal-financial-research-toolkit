@@ -1,67 +1,30 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nepal Financial Research Toolkit</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root {
-  --bg:#f4f6fa; --panel:#fff; --ink:#17243a;
-  --muted:#68758a; --accent:#2457d6; --line:#e3e8f0;
-}
-* {box-sizing:border-box}
-body {
-  margin:0; background:var(--bg); color:var(--ink);
-  font-family:Arial,sans-serif;
-}
-header {
-  background:#14294c; color:white; padding:24px 6%;
-}
-header h1 {margin:0 0 7px;font-size:25px}
-header p {margin:0;color:#cbd7ed}
-nav {
-  display:flex;gap:8px;flex-wrap:wrap;
-  padding:14px 6%;background:white;border-bottom:1px solid var(--line);
-}
-nav button {
-  padding:10px 15px;border:0;border-radius:7px;
-  background:#edf1f8;color:#263750;cursor:pointer;
-}
-nav button.active {background:var(--accent);color:white}
-main {max-width:1100px;margin:25px auto;padding:0 18px}
-.panel {
-  background:var(--panel);padding:23px;border-radius:12px;
-  border:1px solid var(--line);margin-bottom:18px;
-}
-h2 {margin-top:0}
-.grid {
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-  gap:15px;
-}
-label {display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
-input,select,textarea {
-  width:100%;padding:11px;border:1px solid #d6deeb;
-  border-radius:7px;font-size:15px;margin-bottom:13px;
-}
-button.primary {
-  background:var(--accent);color:white;border:0;
-  border-radius:7px;padding:11px 18px;cursor:pointer;
-}
-.result {
-  background:#edf3ff;border-radius:9px;padding:15px;
-  margin-top:12px;line-height:1.8;
-}
-.metric {
-  padding:16px;background:#f5f7fb;border-radius:9px;
-}
-.metric strong {display:block;font-size:23px;margin-top:8px}
-table {width:100%;border-collapse:collapse;margin-top:15px}
-th,td {padding:11px;border-bottom:1px solid var(--line);text-align:left}
-th {background:#f4f6fa}
-.small {font-size:12px;color:var(--muted)}
-.hidden {display:none}
-footer {text-align:center;padding:25px;color:var(--muted)}
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#17243a;--muted:#68758a;--accent:#2457d6;--line:#e3e8f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
+header{background:#14294c;color:white;padding:24px 6%}header h1{margin:0 0 7px;font-size:25px}header p{margin:0;color:#cbd7ed}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px 6%;background:white;border-bottom:1px solid var(--line)}
+nav button{padding:10px 15px;border:0;border-radius:7px;background:#edf1f8;color:#263750;cursor:pointer}
+nav button.active{background:var(--accent);color:white}main{max-width:1100px;margin:25px auto;padding:0 18px}
+.panel{background:var(--panel);padding:23px;border-radius:12px;border:1px solid var(--line);margin-bottom:18px}
+h2{margin-top:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d6deeb;border-radius:7px;font-size:15px;margin-bottom:13px}
+button.primary{background:var(--accent);color:white;border:0;border-radius:7px;padding:11px 18px;cursor:pointer}
+button.danger{background:#b42318;color:#fff;border:0;border-radius:6px;padding:7px 10px;cursor:pointer}
+.result{background:#edf3ff;border-radius:9px;padding:15px;margin-top:12px;line-height:1.8}
+.metric{padding:16px;background:#f5f7fb;border-radius:9px}.metric strong{display:block;font-size:23px;margin-top:8px}
+table{width:100%;border-collapse:collapse;margin-top:15px;display:block;overflow-x:auto}th,td{padding:11px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{background:#f4f6fa}
+.small{font-size:12px;color:var(--muted)}.hidden{display:none}footer{text-align:center;padding:25px;color:var(--muted)}
+#authPanel{max-width:1100px;margin:18px auto 0;padding:0 18px}.status{padding:10px 13px;border-radius:8px;background:#edf3ff;margin:10px 0;font-size:14px}
+.auth-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.auth-actions button{margin-bottom:8px}
+@media(max-width:600px){header{padding:20px 5%}nav{padding:12px 5%}nav button{flex:1 1 auto}}
 </style>
 </head>
 <body>
@@ -69,6 +32,28 @@ footer {text-align:center;padding:25px;color:var(--muted)}
   <h1>Nepal Financial Research Toolkit</h1>
   <p>Financial analysis, banking research and investment tools</p>
 </header>
+
+<div id="authPanel">
+  <div class="panel">
+    <h2>Account and cloud sync</h2>
+    <div id="authLoggedOut">
+      <p class="small">Create an account or log in to save your research securely online.</p>
+      <div class="grid">
+        <div><label>Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+        <div><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>
+      </div>
+      <div class="auth-actions">
+        <button class="primary" onclick="signUp()">Create account</button>
+        <button class="primary" onclick="signIn()">Log in</button>
+      </div>
+    </div>
+    <div id="authLoggedIn" class="hidden">
+      <p>Signed in as <strong id="userEmail"></strong></p>
+      <div class="auth-actions"><button class="primary" onclick="signOut()">Log out</button></div>
+    </div>
+    <div id="authMessage" class="status" role="status">Connect to your account to enable permanent storage.</div>
+  </div>
+</div>
 
 <nav>
   <button class="active" onclick="show('dashboard',this)">Dashboard</button>
@@ -84,8 +69,8 @@ footer {text-align:center;padding:25px;color:var(--muted)}
   <div class="panel">
     <h2>Welcome to Nepal Financial Research Toolkit</h2>
     <p>Research and analyse financial information through one simple platform.</p>
-    <p class="small">All calculations use information entered by the user.
-    No live NEPSE data is currently connected.</p>
+    <p class="small">All calculations use information entered by the user. No live NEPSE data is currently connected.</p>
+    <p class="small">Debenture, hydropower and research-note records are stored in your Supabase account when you are logged in.</p>
   </div>
   <div class="grid">
     <div class="metric">Financial calculators<strong>01</strong></div>
@@ -113,172 +98,190 @@ footer {text-align:center;padding:25px;color:var(--muted)}
 
 <section id="compare" class="hidden">
   <div class="panel">
-    <h2>Stock Comparison</h2>
-    <p class="small">Enter financial figures for two companies.</p>
+    <h2>Stock Comparison</h2><p class="small">Enter financial figures for two companies.</p>
     <div class="grid">
-      <div>
-        <h3>Company A</h3>
-        <label>Name</label><input id="aName">
-        <label>Market price</label><input id="aPrice" type="number">
-        <label>EPS</label><input id="aEps" type="number">
-        <label>Book value</label><input id="aBook" type="number">
-      </div>
-      <div>
-        <h3>Company B</h3>
-        <label>Name</label><input id="bName">
-        <label>Market price</label><input id="bPrice" type="number">
-        <label>EPS</label><input id="bEps" type="number">
-        <label>Book value</label><input id="bBook" type="number">
-      </div>
+      <div><h3>Company A</h3><label>Name</label><input id="aName"><label>Market price</label><input id="aPrice" type="number"><label>EPS</label><input id="aEps" type="number"><label>Book value</label><input id="aBook" type="number"></div>
+      <div><h3>Company B</h3><label>Name</label><input id="bName"><label>Market price</label><input id="bPrice" type="number"><label>EPS</label><input id="bEps" type="number"><label>Book value</label><input id="bBook" type="number"></div>
     </div>
-    <button class="primary" onclick="compare()">Compare companies</button>
-    <div id="comparisonResult"></div>
+    <button class="primary" onclick="compare()">Compare companies</button><div id="comparisonResult"></div>
   </div>
 </section>
 
 <section id="debenture" class="hidden">
-  <div class="panel">
-    <h2>Debenture Tracker</h2>
+  <div class="panel"><h2>Debenture Tracker</h2>
     <div class="grid">
-      <div><label>Bank / Institution</label><input id="dBank"></div>
-      <div><label>Debenture name</label><input id="dName"></div>
-      <div><label>Interest rate (%)</label><input id="dRate" type="number"></div>
-      <div><label>Issue amount (NPR)</label><input id="dAmount" type="number"></div>
-      <div><label>Issue date</label><input id="dIssue" type="date"></div>
-      <div><label>Maturity date</label><input id="dMaturity" type="date"></div>
+      <div><label>Bank / Institution</label><input id="dBank"></div><div><label>Debenture name</label><input id="dName"></div>
+      <div><label>Interest rate (%)</label><input id="dRate" type="number"></div><div><label>Issue amount (NPR)</label><input id="dAmount" type="number"></div>
+      <div><label>Issue date</label><input id="dIssue" type="date"></div><div><label>Maturity date</label><input id="dMaturity" type="date"></div>
     </div>
-    <button class="primary" onclick="addDebenture()">Add debenture</button>
-    <div id="debentureList"></div>
+    <button class="primary" onclick="addDebenture()">Add debenture</button><div id="debentureList"></div>
     <button class="primary" onclick="exportCSV('debentures')">Export CSV</button>
   </div>
 </section>
 
 <section id="hydro" class="hidden">
-  <div class="panel">
-    <h2>Hydropower Database</h2>
+  <div class="panel"><h2>Hydropower Database</h2>
     <div class="grid">
-      <div><label>Project name</label><input id="hName"></div>
-      <div><label>Developer</label><input id="hDeveloper"></div>
-      <div><label>Capacity (MW)</label><input id="hCapacity" type="number"></div>
-      <div><label>Total investment (NPR)</label><input id="hInvestment" type="number"></div>
+      <div><label>Project name</label><input id="hName"></div><div><label>Developer</label><input id="hDeveloper"></div>
+      <div><label>Capacity (MW)</label><input id="hCapacity" type="number"></div><div><label>Total investment (NPR)</label><input id="hInvestment" type="number"></div>
       <div><label>Major shareholders</label><input id="hShareholders"></div>
     </div>
-    <button class="primary" onclick="addHydro()">Add project</button>
-    <div id="hydroList"></div>
+    <button class="primary" onclick="addHydro()">Add project</button><div id="hydroList"></div>
     <button class="primary" onclick="exportCSV('hydro')">Export CSV</button>
   </div>
 </section>
 
 <section id="notes" class="hidden">
-  <div class="panel">
-    <h2>Research Notes</h2>
-    <label>Company / Topic</label><input id="noteTitle">
-    <label>Research observations</label><textarea id="noteText" rows="5"></textarea>
-    <button class="primary" onclick="addNote()">Save note</button>
-    <div id="noteList"></div>
+  <div class="panel"><h2>Research Notes</h2>
+    <label>Company / Topic</label><input id="noteTitle"><label>Research observations</label><textarea id="noteText" rows="5"></textarea>
+    <button class="primary" onclick="addNote()">Save note</button><div id="noteList"></div>
   </div>
 </section>
 </main>
-
-<footer>
-Nepal Financial Research Toolkit · Open-source research project
-</footer>
+<footer>Nepal Financial Research Toolkit · Open-source research project</footer>
 
 <script>
+// These are the Supabase browser-safe project URL and publishable key.
+const SUPABASE_URL = 'https://aosoopwamxjsfjvnecma.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_MpOCTrIeLaPkgD3Qw321LA_oMYpGHV9';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
-let debentures = [];
-let hydroProjects = [];
-let notes = [];
+let currentUser = null;
+let debentures = [], hydroProjects = [], notes = [];
 
+function message(text, isError=false) {
+  $('authMessage').textContent = text;
+  $('authMessage').style.background = isError ? '#fff0f0' : '#edf3ff';
+}
 function show(id,btn) {
   document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
   $(id).classList.remove('hidden');
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
 }
-
 function val(id) { return Number($(id).value); }
 function fmt(n) { return Number.isFinite(n) ? n.toFixed(2) : 'N/A'; }
-
-function calculate() {
-  const p=val('price'),e=val('eps'),b=val('book'),
-        r=val('roe'),d=val('dividend');
-  if(p<=0 || b<=0 || !['price','book'].every(id=>$(id).value.trim())) {
-    alert('Enter a valid market price and book value.');
-    return;
-  }
-  const pe=e>0?p/e:null;
-  const pb=p/b;
-  const dy=d>=0?d/p*100:null;
-  $('calcResult').classList.remove('hidden');
-  $('calcResult').innerHTML=`
-    <b>${escapeHTML($('company').value || 'Company')}</b><br>
-    P/E Ratio: ${pe===null?'N/A (EPS is not positive)':fmt(pe)+'x'}<br>
-    P/B Ratio: ${fmt(pb)}x<br>
-    ROE: ${fmt(r)}%<br>
-    Dividend Yield: ${fmt(dy)}%
-  `;
+function escapeHTML(s) {
+  return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+async function signUp() {
+  const email=$('authEmail').value.trim(), password=$('authPassword').value;
+  if(!email || password.length<6){message('Enter a valid email and a password of at least 6 characters.',true);return;}
+  message('Creating your account…');
+  const {data,error}=await supabaseClient.auth.signUp({email,password});
+  if(error){message(error.message,true);return;}
+  if(data.session){currentUser=data.user;await afterLogin();}
+  else message('Account created. Check your email for a confirmation link, then return here and log in.');
+}
+async function signIn() {
+  const email=$('authEmail').value.trim(), password=$('authPassword').value;
+  if(!email || !password){message('Enter your email and password.',true);return;}
+  message('Logging in…');
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error){message(error.message,true);return;}
+  currentUser=data.user;await afterLogin();
+}
+async function signOut() {
+  const {error}=await supabaseClient.auth.signOut();
+  if(error){message(error.message,true);return;}
+  currentUser=null;debentures=[];hydroProjects=[];notes=[];
+  $('authLoggedIn').classList.add('hidden');$('authLoggedOut').classList.remove('hidden');
+  renderAll();message('You are logged out. Log in to access your saved records.');
+}
+async function afterLogin() {
+  $('authLoggedOut').classList.add('hidden');$('authLoggedIn').classList.remove('hidden');
+  $('userEmail').textContent=currentUser.email || 'Signed-in user';
+  message('Logged in. Loading your saved records…');
+  await loadAll();
+}
+async function saveRecord(category,data) {
+  if(!currentUser){message('Please log in before saving records.',true);return null;}
+  const {data:row,error}=await supabaseClient.from('records')
+    .insert({user_id:currentUser.id,category,data}).select().single();
+  if(error){message('Could not save record: '+error.message,true);return null;}
+  message('Record saved to your account.');
+  return row;
+}
+async function deleteRecord(id) {
+  if(!currentUser){message('Please log in first.',true);return;}
+  if(!confirm('Delete this saved record?'))return;
+  const {error}=await supabaseClient.from('records').delete().eq('id',id);
+  if(error){message('Could not delete record: '+error.message,true);return;}
+  await loadAll();message('Record deleted.');
+}
+async function loadAll() {
+  if(!currentUser)return;
+  const {data,error}=await supabaseClient.from('records').select('*').order('created_at',{ascending:false});
+  if(error){message('Could not load records: '+error.message,true);return;}
+  debentures=data.filter(r=>r.category==='debenture').map(r=>({...r.data,_id:r.id}));
+  hydroProjects=data.filter(r=>r.category==='hydropower').map(r=>({...r.data,_id:r.id}));
+  notes=data.filter(r=>r.category==='notes').map(r=>({...r.data,_id:r.id}));
+  renderAll();message('Your saved records are loaded.');
+}
+function deleteButton(id){return `<button class="danger" onclick="deleteRecord(${Number(id)})">Delete</button>`;}
+function renderAll() {
+  $('debentureList').innerHTML=table(debentures,['bank','name','rate','amount','issue','maturity']);
+  $('hydroList').innerHTML=table(hydroProjects,['name','developer','capacity','investment','shareholders']);
+  $('noteList').innerHTML=notes.map(n=>`<div class="result"><b>${escapeHTML(n.title)}</b><p>${escapeHTML(n.text)}</p>${deleteButton(n._id)}</div>`).join('');
+}
+function calculate() {
+  const p=val('price'),e=val('eps'),b=val('book'),r=val('roe'),d=val('dividend');
+  if(p<=0||b<=0||!$('price').value.trim()||!$('book').value.trim()){alert('Enter a valid market price and book value.');return;}
+  const pe=e>0?p/e:null,pb=p/b,dy=d>=0?d/p*100:null;
+  $('calcResult').classList.remove('hidden');
+  $('calcResult').innerHTML=`<b>${escapeHTML($('company').value||'Company')}</b><br>P/E Ratio: ${pe===null?'N/A (EPS is not positive)':fmt(pe)+'x'}<br>P/B Ratio: ${fmt(pb)}x<br>ROE: ${fmt(r)}%<br>Dividend Yield: ${fmt(dy)}%`;
+}
 function companyData(prefix) {
   const p=val(prefix+'Price'),e=val(prefix+'Eps'),b=val(prefix+'Book');
-  if(p<=0 || b<=0) return null;
-  return {name:$(prefix+'Name').value || prefix,
-    pe:e>0?fmt(p/e):'N/A',pb:fmt(p/b)};
+  if(p<=0||b<=0)return null;
+  return {name:$(prefix+'Name').value||prefix,pe:e>0?fmt(p/e):'N/A',pb:fmt(p/b)};
 }
-
 function compare() {
   const a=companyData('a'),b=companyData('b');
   if(!a||!b){alert('Enter valid prices and book values for both companies.');return;}
-  $('comparisonResult').innerHTML=`
-  <table><tr><th>Ratio</th><th>${escapeHTML(a.name)}</th><th>${escapeHTML(b.name)}</th></tr>
-  <tr><td>P/E</td><td>${a.pe}</td><td>${b.pe}</td></tr>
-  <tr><td>P/B</td><td>${a.pb}</td><td>${b.pb}</td></tr></table>`;
+  $('comparisonResult').innerHTML=`<table><tr><th>Ratio</th><th>${escapeHTML(a.name)}</th><th>${escapeHTML(b.name)}</th></tr><tr><td>P/E</td><td>${a.pe}</td><td>${b.pe}</td></tr><tr><td>P/B</td><td>${a.pb}</td><td>${b.pb}</td></tr></table>`;
 }
-
-function escapeHTML(s) {
-  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-function addDebenture() {
-  const x={bank:$('dBank').value,name:$('dName').value,
-    rate:$('dRate').value,amount:$('dAmount').value,
-    issue:$('dIssue').value,maturity:$('dMaturity').value};
+async function addDebenture() {
+  const x={bank:$('dBank').value.trim(),name:$('dName').value.trim(),rate:$('dRate').value,amount:$('dAmount').value,issue:$('dIssue').value,maturity:$('dMaturity').value};
   if(!x.bank||!x.name||!x.maturity){alert('Complete the required fields.');return;}
-  debentures.push(x);
-  $('debentureList').innerHTML=table(debentures,
-    ['bank','name','rate','amount','issue','maturity']);
+  const row=await saveRecord('debenture',x);if(!row)return;
+  debentures.unshift({...x,_id:row.id});renderAll();
+  ['dBank','dName','dRate','dAmount','dIssue','dMaturity'].forEach(id=>$(id).value='');
 }
-function addHydro() {
-  const x={name:$('hName').value,developer:$('hDeveloper').value,
-    capacity:$('hCapacity').value,investment:$('hInvestment').value,
-    shareholders:$('hShareholders').value};
+async function addHydro() {
+  const x={name:$('hName').value.trim(),developer:$('hDeveloper').value.trim(),capacity:$('hCapacity').value,investment:$('hInvestment').value,shareholders:$('hShareholders').value.trim()};
   if(!x.name){alert('Enter a project name.');return;}
-  hydroProjects.push(x);
-  $('hydroList').innerHTML=table(hydroProjects,
-    ['name','developer','capacity','investment','shareholders']);
+  const row=await saveRecord('hydropower',x);if(!row)return;
+  hydroProjects.unshift({...x,_id:row.id});renderAll();
+  ['hName','hDeveloper','hCapacity','hInvestment','hShareholders'].forEach(id=>$(id).value='');
+}
+async function addNote() {
+  const title=$('noteTitle').value.trim(),text=$('noteText').value.trim();
+  if(!title||!text){alert('Enter a topic and research note.');return;}
+  const row=await saveRecord('notes',{title,text});if(!row)return;
+  notes.unshift({title,text,_id:row.id});renderAll();$('noteTitle').value='';$('noteText').value='';
 }
 function table(data,keys) {
-  return '<table><tr>'+keys.map(k=>'<th>'+k+'</th>').join('')+'</tr>'+
-  data.map(x=>'<tr>'+keys.map(k=>'<td>'+escapeHTML(x[k]||'')+'</td>').join('')+'</tr>').join('')+'</table>';
-}
-function addNote() {
-  const title=$('noteTitle').value,text=$('noteText').value;
-  if(!title||!text){alert('Enter a topic and research note.');return;}
-  notes.push({title,text});
-  $('noteList').innerHTML=notes.map(n=>
-    `<div class="result"><b>${escapeHTML(n.title)}</b><p>${escapeHTML(n.text)}</p></div>`).join('');
-  $('noteTitle').value='';$('noteText').value='';
+  if(!data.length)return '<p class="small">No saved records yet. Add a record while logged in.</p>';
+  return '<table><tr>'+keys.map(k=>'<th>'+escapeHTML(k)+'</th>').join('')+'<th>Action</th></tr>'+
+    data.map(x=>'<tr>'+keys.map(k=>'<td>'+escapeHTML(x[k]||'')+'</td>').join('')+'<td>'+deleteButton(x._id)+'</td></tr>').join('')+'</table>';
 }
 function exportCSV(type) {
   const data=type==='debentures'?debentures:hydroProjects;
   if(!data.length){alert('No records to export.');return;}
-  const keys=Object.keys(data[0]);
-  const csv=[keys.join(','),...data.map(row=>keys.map(k=>
-    '"'+String(row[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');
+  const keys=Object.keys(data[0]).filter(k=>k!=='_id');
+  const csv=[keys.join(','),...data.map(row=>keys.map(k=>'"'+String(row[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  const a=document.createElement('a');a.href=url;a.download=type+'.csv';a.click();
-  URL.revokeObjectURL(url);
+  const a=document.createElement('a');a.href=url;a.download=type+'.csv';a.click();URL.revokeObjectURL(url);
 }
+supabaseClient.auth.getSession().then(async ({data,error})=>{
+  if(error){message(error.message,true);return;}
+  if(data.session){currentUser=data.session.user;await afterLogin();}
+});
+supabaseClient.auth.onAuthStateChange((_event,session)=>{
+  if(!session){currentUser=null;}
+});
 </script>
 </body>
 </html>
